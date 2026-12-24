@@ -154,7 +154,7 @@ V['attention-matrix'] = (host) => {
           g.fillStyle = v > .5 ? cssVar('--bg') : alpha(cssVar('--text-faint'), .85);
           g.font = '9px ui-monospace, monospace';
           g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(v.toFixed(2).slice(1), x0 + j * cw + cw / 2, y0 + i * cw + cw / 2);
+          g.fillText((v > .995 ? '1.0' : v.toFixed(2).slice(1)), x0 + j * cw + cw / 2, y0 + i * cw + cw / 2);
         }
       }
       g.font = '10.5px -apple-system, sans-serif';
@@ -527,6 +527,7 @@ V['bpe-tokenizer'] = (host) => {
       { type: 'slider', key: 'nm', label: 'number of merges', min: 0, max: 60, step: 1, value: 12 },
     ],
     draw(p, s, PP) {
+      if (!PP.extra.childElementCount) return;   // the text inputs are built below, then redraw
       train(corpus, Math.round(s.nm));
       tokensNow = encode(testEl.value || corpus);
       p.clear();

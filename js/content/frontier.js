@@ -134,7 +134,6 @@ def train(sparsity, steps=4000, lr=0.02):
         out = np.maximum(0, h @ W.T + b)
         err = (out - x) * imp
         d = 2 * err * (out > 0) / B
-        gW = h.T @ d + (d @ W).T * 0
         W -= lr * (d.T @ h + (x.T @ (d @ W)))
         b -= lr * d.sum(0)
     return W
@@ -144,11 +143,11 @@ print(f"{'sparsity':>9} {'features stored':>16} {'mean |cos| between them':>25}"
 for sp in [0.0, 0.5, 0.8, 0.95, 0.99]:
     W = train(sp)
     norms = np.linalg.norm(W, axis=1)
-    stored = (norms > 0.35 * norms.max()).sum()
-    Wn = W / (norms[:, None] + 1e-9)
+    stored = norms > 0.35 * norms.max()
+    Wn = W[stored] / norms[stored, None]          # directions of the stored features only
     G = np.abs(Wn @ Wn.T)
-    off = G[~np.eye(n_feat, dtype=bool)]
-    print(f"{sp:9.2f} {stored:16d} {off.mean():24.3f}")
+    off = G[~np.eye(len(Wn), dtype=bool)]
+    print(f"{sp:9.2f} {stored.sum():16d} {off.mean():24.3f}")
 
 print("\\nDense features (sparsity 0): only ~4 stored, near-orthogonally.")
 print("Sparse features (0.95+): many more packed in, accepting interference.")
