@@ -27,3 +27,4 @@ for (const f of files.sort()) {
   }
 }
 console.log(bad ? `\n${bad} file(s) failed` : '\nAll modules parse cleanly.');
+process.exit(bad ? 1 : 0);

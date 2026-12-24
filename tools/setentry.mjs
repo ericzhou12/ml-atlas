@@ -1,5 +1,5 @@
 /* setentry.mjs — replace a whole `'lesson-id': { ... },` entry in a challenges file.
-   usage: node scratch/setentry.mjs <challengesFile> <lessonId> <replacementFile>
+   usage: node tools/setentry.mjs <challengesFile> <lessonId> <replacementFile>
    The replacement file must contain the full entry, including the `'id': {` opener
    and the closing `},`. Boundaries are found by locating the entry's opening line
    and the next top-level entry (or the final `};`). */

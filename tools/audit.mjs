@@ -1,5 +1,5 @@
 /* audit.mjs — flag common content defects across tracks.
-   usage: node scratch/audit.mjs [trackId ...] */
+   usage: node tools/audit.mjs [trackId ...] */
 import { TRACKS } from '../js/content/index.js';
 import { CHALLENGES } from '../js/content/challenges/index.js';
 

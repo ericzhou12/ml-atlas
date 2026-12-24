@@ -1,5 +1,5 @@
 /* runsol.mjs — extract every challenge `solution` and run it under python3.
-   usage: node scratch/runsol.mjs [lessonIdSubstring]
+   usage: node tools/runsol.mjs [lessonIdSubstring]
    Requires numpy (and matplotlib/scipy if a solution uses them). */
 import { CHALLENGES } from '../js/content/challenges/index.js';
 import { execFileSync } from 'node:child_process';

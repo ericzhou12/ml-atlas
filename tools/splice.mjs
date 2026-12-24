@@ -1,5 +1,5 @@
 /* splice.mjs — replace an inclusive line range of a file with the contents of another.
-   usage: node scratch/splice.mjs <target> <startLine> <endLine> <replacementFile>
+   usage: node tools/splice.mjs <target> <startLine> <endLine> <replacementFile>
    Line numbers are 1-based and inclusive. */
 import { readFileSync, writeFileSync } from 'node:fs';
 

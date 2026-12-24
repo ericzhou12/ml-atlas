@@ -1,16 +1,17 @@
 # Adding a Track
 
-How to add a new track to ML Atlas. Written for future-you (or a future agent) picking this up cold.
+How to add a lesson, a figure or a whole track to ML Atlas, written for someone picking it up cold.
 
-All ten planned tracks now exist (61 lessons). This document is for adding an eleventh, splitting an existing
-track, or extending one. `node scratch/smoke.mjs` (see §7) reports current counts and any unused figures.
+To add a single lesson, append one lesson object to an existing `js/content/<track>.js` (§2–§4), add its
+challenge under the same id in `js/content/challenges/<track>.js` (§6), and run the checks in §7. The steps
+below cover the larger case of a new track. `node tools/smoke.mjs` reports current counts and unused figures.
 
 ---
 
 ## 1. The shape of the thing
 
 ```
-ml-learning/
+ml-atlas/
   index.html            # app shell — you will not need to touch this
   styles/app.css        # ditto
   js/
@@ -24,16 +25,18 @@ ml-learning/
       index.js          # ← TRACKS registry, GLOSSARY, PATHS       ★ edit this
       math.js           # ← one file per track                      ★ add this
       classical.js
-      nn.js
+      nn.js  ...
+      challenges/         # one file per track: { lessonId: challenge }  ★ add this
     viz/
       index.js          # ← VIZ registry                            ★ edit this
       math.js           # ← figures, grouped by theme               ★ add here
-      classical.js  nn.js  transformers.js  generative.js  rl.js  frontier.js
+      foundations.js  classical.js  nn.js  transformers.js  generative.js  rl.js  frontier.js  embodied.js
+  tools/                # checks and editing helpers (§7)
   vendor/               # KaTeX + Pyodide + NumPy, all local, no network needed
 ```
 
-Adding a track touches **three files**: a new `js/content/<track>.js`, plus registrations in
-`js/content/index.js` and (if you add figures) `js/viz/index.js`.
+Adding a track means two new files, `js/content/<track>.js` and `js/content/challenges/<track>.js`, each
+registered in the `index.js` beside it, plus `js/viz/index.js` if you add a new figure file.
 
 ---
 
@@ -220,8 +223,8 @@ Also exported: `cssVar('--s1')` (theme colors `--s1`…`--s8`), `alpha()`, `mix(
 - Never hard-code a hex color. Use `cssVar('--s1')` etc. so light/dark themes both work.
 - Use `rng(seed)` rather than `Math.random()` in `draw()` — an unseeded RNG makes the figure flicker on every
   redraw and resize.
-- Compute real math. Every figure in the atlas runs the actual algorithm; where a curve is stylized (the
-  grokking and test-time-compute figures), the caption says so explicitly. Keep that norm.
+- Compute real math where you can: run the actual algorithm on a small problem. Where a figure is a schematic
+  or a stylized curve (grokking, test-time compute, the sparse autoencoder), the caption must say so.
 - Put the numbers in `P.readout({...})`, not on the canvas.
 
 ---
@@ -300,13 +303,15 @@ lesson that explains it.
 
 **c. Add or extend a learning path** in `PATHS` if the track fits an existing route.
 
-**d. Run the checks.** All of them live in `scratch/`:
+**d. Run the checks.** All of them live in `tools/`:
 
 ```bash
-node scratch/check.mjs      # every module parses (catches the backtick and ** bugs)
-node scratch/smoke.mjs      # content graph integrity
-node scratch/runsol.mjs     # every challenge solution actually runs, under python3 + numpy
-node scratch/audit.mjs      # missing code explanations, challenge explains, self-checks
+node tools/check.mjs      # every module parses (catches the backtick and ** bugs)
+node tools/smoke.mjs      # content graph integrity
+node tools/runsol.mjs     # every challenge solution actually runs, under python3 + numpy
+node tools/audit.mjs      # missing code explanations, challenge explains, self-checks (advisory)
+node tools/counts.mjs --write   # refresh the counts table in README.md
+python3 tools/browser.py  # every page and figure control in headless Chromium, both themes
 ```
 
 `smoke.mjs` validates: unique lesson ids · every `viz()` id exists in the registry · every `prereq` resolves ·
@@ -317,15 +322,19 @@ markdown block renders without throwing · and it lists figures built but never 
 challenge whose own reference solution fails is worse than no challenge — and three of them did, silently, before
 it existed. It needs `numpy` (`pip install numpy`); a few solutions also want `matplotlib`.
 
-All of them exit non-zero on any error. Treat that as the gate.
+`browser.py` catches what the Node checks cannot: a figure that throws while drawing, a failed request, a `NaN`
+in a readout. It needs `pip install playwright && playwright install chromium`; add `--code` to also run every
+code block and challenge solution in the in-browser lab.
 
-**Editing helpers** (also in `scratch/`), useful because lesson and challenge entries are large template
+All of them except `audit.mjs` exit non-zero on any error. Treat that as the gate.
+
+**Editing helpers** (also in `tools/`), useful because lesson and challenge entries are large template
 literals that are awkward to edit by hand:
 
 ```bash
-node scratch/splice.mjs <file> <startLine> <endLine> <replacementFile>   # replace a line range
-node scratch/setentry.mjs <challengesFile> <lessonId> <replacementFile>  # replace a whole challenge entry
-node scratch/appendcheck.mjs <challengesFile> <lessonId> <blockFile>     # append a self-check to both
+node tools/splice.mjs <file> <startLine> <endLine> <replacementFile>   # replace a line range
+node tools/setentry.mjs <challengesFile> <lessonId> <replacementFile>  # replace a whole challenge entry
+node tools/appendcheck.mjs <challengesFile> <lessonId> <blockFile>     # append a self-check to both
                                                                         # starter and solution
 ```
 
@@ -345,7 +354,7 @@ Then click through the new track: expand it in the sidebar, load each lesson, po
 
 ## 8. Current state and where to extend
 
-All ten tracks are written and all 95 figures are placed. Six lessons are deliberately figure-free
+All eleven tracks are written and every built figure is placed. Six lessons are deliberately figure-free
 (`llm-rag`, `llm-evaluation`, `sys-gpu`, and the three `pr-*` lessons) — they lean on code blocks and tables
 instead, which is fine, but each would take one well.
 
@@ -359,7 +368,6 @@ Gaps worth filling, roughly by value:
 | **Causal inference** | Confounding, do-calculus, and why regression coefficients are not causal — `ml-linear-regression` gestures at this and stops. |
 | **Fairness and privacy** | Differential privacy, membership inference, fairness metrics and their impossibility results. |
 | **Tabular deep learning** | `ml-trees-ensembles` explains why trees still win; a lesson on TabPFN and friends would balance it. |
-| **World models / robotics** | Track 7 stops at RLHF; embodied RL and model-based methods are absent. |
 
 Existing tracks that could take another lesson or two: track 5 (only 4 lessons — a kernels/CUDA lesson and a
 compiler/`torch.compile` lesson would fit), track 6 (autoregressive image generation, consistency models),

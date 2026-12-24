@@ -1,6 +1,6 @@
 /* appendcheck.mjs — append a self-check block to both the starter and the solution
    of a named challenge.
-   usage: node scratch/appendcheck.mjs <file> <lessonId> <blockFile> */
+   usage: node tools/appendcheck.mjs <file> <lessonId> <blockFile> */
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const [file, id, blockFile] = process.argv.slice(2);
