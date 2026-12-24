@@ -714,10 +714,10 @@ lists its prerequisites at the top and is written to be readable on its own.
 
 - The interactive demos are **toy-scale by design**. A 40-parameter network trained in your browser teaches the
   mechanism, not the phenomenology of scale. Where behavior only appears at scale, the text says so.
-- Frontier material (track 10) moves fast. Treat it as a map of the terrain as of the writing, with the primary
+- Frontier material (track 9) moves fast. Treat it as a map of the terrain as of the writing, with the primary
   sources linked so you can check what's changed.
-- Every visualization computes real math — no faked curves — but numbers use float64 in JS and small grids, so
-  they're illustrative rather than benchmark-accurate.
+- Most figures run the actual algorithm, in float64 JS on small grids. A few are schematics or stylized curves
+  (grokking, superposition, calibration, for example), and their captions say so.
 
 ## Reset
 

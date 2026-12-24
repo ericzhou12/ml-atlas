@@ -362,7 +362,7 @@ V['sim2real'] = (host) => {
         'verdict': realPerf < .25 ? 'policy does not transfer ✗' : realPerf < .6 ? 'partial transfer' : 'transfers ✓',
       });
     },
-    caption: 'Start with a narrow randomization width: the policy is superb in simulation and **fails completely** in reality, because the real friction is not the simulated friction and nobody knew that in advance. Widen the randomization and the peak drops while the curve flattens — you give up simulator performance to buy robustness across a range that hopefully contains reality. This is the core sim-to-real tradeoff. Note what *fine-tuning on 50 real episodes* does: a small amount of real data is worth an enormous amount of randomization, which is the argument for real-robot data collection over better simulators.',
+    caption: 'Curves are a hand-chosen model of the tradeoff, not a trained policy. Start with a narrow randomization width: the policy is superb in simulation and **fails completely** in reality, because the real friction is not the simulated friction and nobody knew that in advance. Widen the randomization and the peak drops while the curve flattens — you give up simulator performance to buy robustness across a range that hopefully contains reality. This is the core sim-to-real tradeoff. Note what *fine-tuning on 50 real episodes* does: a small amount of real data is worth an enormous amount of randomization, which is the argument for real-robot data collection over better simulators.',
   });
 };
 

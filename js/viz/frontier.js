@@ -129,7 +129,7 @@ V['clip-contrastive'] = (host) => {
           g.fillStyle = probs[i][j] > .5 ? cssVar('--bg') : alpha(cssVar('--text-faint'), .8);
           g.font = '9px ui-monospace, monospace';
           g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(probs[i][j].toFixed(2).slice(1), x0 + j * cw + cw / 2, y0 + i * cw + cw / 2);
+          g.fillText((probs[i][j] > .995 ? '1.0' : probs[i][j].toFixed(2).slice(1)), x0 + j * cw + cw / 2, y0 + i * cw + cw / 2);
         }
       }
       g.font = '10.5px -apple-system, sans-serif';
@@ -152,7 +152,7 @@ V['clip-contrastive'] = (host) => {
         'zero-shot classification': 'swap the captions for "a photo of a {class}" and take the argmax',
       });
     },
-    caption: 'Drag training to 1. The objective is exactly a classification problem read twice: for each image, pick its caption out of the batch; for each caption, pick its image. Nothing labels what a dog *is* — the supervision is only "these two go together." **This is why CLIP does zero-shot classification**: at test time you write the class names as captions and ask which one matches. The temperature is learned, and the batch size is a genuine capability lever — CLIP used 32,768.',
+    caption: 'This matrix is a mock-up, not a trained model: the slider blends random similarities toward the ideal diagonal. Drag training to 1. The objective is exactly a classification problem read twice: for each image, pick its caption out of the batch; for each caption, pick its image. Nothing labels what a dog *is* — the supervision is only "these two go together." **This is why CLIP does zero-shot classification**: at test time you write the class names as captions and ask which one matches. The temperature is learned, and the batch size is a genuine capability lever — CLIP used 32,768.',
   });
 };
 
@@ -603,7 +603,7 @@ V['superposition'] = (host) => {
         'regime': dense ? 'dense features → only 2 fit, orthogonally' : `sparse → ${n} features packed with tolerable interference`,
       });
     },
-    caption: 'A 2-dimensional layer can only hold 2 features *orthogonally*. But if features are **sparse** — rarely active at the same time — the model can pack many more as non-orthogonal directions and simply accept the occasional interference, because collisions are rare. Slide sparsity from 0.2 to 0.95 and watch the model switch strategies. This is why individual neurons are usually polysemantic, and it is the direct motivation for sparse autoencoders: recover the overcomplete feature basis the model is secretly using.',
+    caption: 'The two regimes here are drawn, not trained: the switch point is fixed at 0.4 to show the shape of the result. A 2-dimensional layer can only hold 2 features *orthogonally*. But if features are **sparse** — rarely active at the same time — the model can pack many more as non-orthogonal directions and simply accept the occasional interference, because collisions are rare. Slide sparsity from 0.2 to 0.95 and watch the model switch strategies. This is why individual neurons are usually polysemantic, and it is the direct motivation for sparse autoencoders: recover the overcomplete feature basis the model is secretly using.',
   });
 };
 
@@ -676,7 +676,7 @@ V['sparse-autoencoder'] = (host) => {
         'the tradeoff': 'more sparsity → more interpretable features, worse reconstruction',
       });
     },
-    caption: 'The SAE is trained on a single objective — reconstruct the activations, with an L1 penalty pushing the code toward sparsity — and it is *wider* than the layer it reads, deliberately. The bet is that the model stores many sparse features in superposition, and that a wide, sparse basis will recover them one per unit. In practice the recovered features are often strikingly interpretable (a "Golden Gate Bridge" feature, a "code that will error" feature). The open problems: reconstruction is never perfect, features split unpredictably with dictionary size, and there is no ground truth to check against.',
+    caption: 'A schematic, not a trained SAE: the activations are random and the loss readout is a stand-in that rises with the penalty. The SAE is trained on a single objective — reconstruct the activations, with an L1 penalty pushing the code toward sparsity — and it is *wider* than the layer it reads, deliberately. The bet is that the model stores many sparse features in superposition, and that a wide, sparse basis will recover them one per unit. In practice the recovered features are often strikingly interpretable (a "Golden Gate Bridge" feature, a "code that will error" feature). The open problems: reconstruction is never perfect, features split unpredictably with dictionary size, and there is no ground truth to check against.',
   });
 };
 
@@ -842,7 +842,7 @@ V['hallucination'] = (host) => {
         'why RLHF hurts calibration': 'human raters prefer confident-sounding answers, so confidence gets rewarded independently of correctness',
       });
     },
-    caption: 'Points below the diagonal mean **overconfidence**: the model says 90% and is right 50% of the time. Pretrained base models are often startlingly well calibrated — next-token probabilities are trained on exactly this. RLHF systematically damages it, because "sounds certain" is rewarded by raters whether or not it is true. Hallucination is not one bug: it is training on text that never says "I don\'t know", an objective that always demands *some* next token, and a preference signal that punishes hedging.',
+    caption: 'Curves are illustrative of the shape reported across the literature, not measured. Points below the diagonal mean **overconfidence**: the model says 90% and is right 50% of the time. Pretrained base models are often startlingly well calibrated — next-token probabilities are trained on exactly this. RLHF systematically damages it, because "sounds certain" is rewarded by raters whether or not it is true. Hallucination is not one bug: it is training on text that never says "I don\'t know", an objective that always demands *some* next token, and a preference signal that punishes hedging.',
   });
 };
 
